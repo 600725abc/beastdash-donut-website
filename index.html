@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOUGH RUSH - BOLD DONUTS · NO RULES</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Kanit:wght@400;500;700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <style>
+        :root {
+            --primary: #72E2FF;
+            --secondary: #FF1493;
+            --background: #FFFFFF;
+            --black: #000000;
+            --gray-light: #F7F7F7;
+            --container-max: 1100px;
+            --section-padding: 100px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: var(--background);
+            color: var(--black);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- TYPOGRAPHY SYSTEM --- */
+        h1,
+        h2,
+        h3 {
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+
+        .display-font {
+            font-family: 'Bungee', cursive;
+        }
+
+        .section-title {
+            font-size: clamp(3rem, 8vw, 4.5rem);
+            font-weight: 900;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .body-large {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 24px;
+        }
+
+        .body-regular {
+            font-size: 1.125rem;
+            font-weight: 400;
+        }
+
+        /* --- LAYOUT COMPONENTS --- */
+        .container {
+            max-width: var(--container-max);
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        section {
+            padding: var(--section-padding) 0;
+        }
+
+        /* --- HERO --- */
+        .hero {
+            height: 80vh;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-bg-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.15;
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: clamp(4rem, 15vw, 10rem);
+            margin-bottom: 32px;
+            -webkit-text-stroke: 1.5px var(--black);
+            color: var(--white);
+            text-shadow: 6px 6px 0px var(--black);
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 18px 48px;
+            font-family: 'Bungee', cursive;
+            font-size: 1.5rem;
+            text-decoration: none;
+            border: 4px solid var(--black);
+            box-shadow: 8px 8px 0px var(--black);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 4px 4px 0px var(--black);
+        }
+
+        /* --- MARQUEE --- */
+        .marquee {
+            background: var(--black);
+            color: var(--primary);
+            padding: 16px 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: scroller 20s linear infinite;
+            font-family: 'Bungee', cursive;
+            font-size: 1.5rem;
+        }
+
+        @keyframes scroller {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* --- STORY --- */
+        .story {
+            background: var(--background);
+        }
+
+        .story-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .story-image {
+            width: 100%;
+            height: auto;
+            border: 4px solid var(--black);
+            box-shadow: 16px 16px 0px var(--primary);
+        }
+
+        /* --- PRODUCTS --- */
+        .products {
+            background: var(--gray-light);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .product-card {
+            background: white;
+            border: 4px solid var(--black);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            margin-bottom: 24px;
+            border: 2px solid var(--black);
+        }
+
+        .product-card h3 {
+            font-size: 1.75rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        /* --- MAP & STORE --- */
+        .map-section {
+            background: white;
+        }
+
+        #map-container {
+            height: 500px;
+            width: 100%;
+            border: 4px solid var(--black);
+            margin-bottom: 60px;
+        }
+
+        .address-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+
+        .address-item h4 {
+            font-size: 1.25rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .address-item p {
+            font-size: 1rem;
+            color: #555;
+        }
+
+        /* --- FOOTER --- */
+        .footer {
+            background: var(--black);
+            padding: 60px 0;
+            text-align: center;
+            color: white;
+        }
+
+        .footer p {
+            font-family: 'Bungee', cursive;
+            font-size: 1.25rem;
+        }
+
+        @media (max-width: 900px) {
+
+            .story-grid,
+            .product-grid,
+            .address-list {
+                grid-template-columns: 1fr;
+            }
+
+            .story-grid {
+                gap: 40px;
+            }
+
+            .section-title {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="hero">
+        <img src="assets/donut_brand_hero_1769676087579.png" class="hero-bg-img">
+        <div class="hero-content">
+            <h1 class="display-font">DOUGH RUSH</h1>
+            <a href="#products" class="btn">GRAB A DONUT</a>
+        </div>
+    </section>
+
+    <div class="marquee">
+        <div class="marquee-content">
+            NO RULES · NO REGRETS · DOUGH RUSH · FRESH AF · 每一口都是派對 · NO RULES · NO REGRETS · DOUGH RUSH · FRESH AF ·
+            每一口都是派對 ·
+        </div>
+    </div>
+
+    <section class="story">
+        <div class="container">
+            <div class="story-grid">
+                <div class="story-content">
+                    <h2 class="section-title" style="text-align: left;">我們的故事</h2>
+                    <p class="body-large">DOUGH RUSH 誕生於對完美甜甜圈的瘋狂追求。</p>
+                    <p class="body-regular">我們不做普通的東西。我們做的甜甜圈是為了讓你尖叫，是為了讓你在這個平庸的世界裡感受到一絲瘋狂。這是一場關於味蕾的革命，我們挑戰傳統，打破規則。</p>
+                </div>
+                <img src="assets/donut_hero_product_1769675967042.png" class="story-image">
+            </div>
+        </div>
+    </section>
+
+    <section class="products" id="products">
+        <div class="container">
+            <h2 class="section-title">招牌系列</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <img src="assets/donut_hero_product_1769675967042.png">
+                    <h3>電光藍爆</h3>
+                    <p class="body-regular">最具標誌性的口味，電光藍糖霜搭配獨家秘密配方，挑戰你的味覺想像。</p>
+                </div>
+                <div class="product-card">
+                    <img src="assets/donut_variety_trio_1769676034993.png">
+                    <h3>瘋狂三重奏</h3>
+                    <p class="body-regular">三種極端口味的完美結合，適合無法做出選擇的冒險家。</p>
+                </div>
+                <div class="product-card">
+                    <img src="assets/donut_brand_hero_1769676087579.png">
+                    <h3>快樂製造機</h3>
+                    <p class="body-regular">經典中的經典，純粹的快樂，不需要多餘的解釋。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="map-section">
+        <div class="container">
+            <h2 class="section-title">門市資訊</h2>
+            <div id="map-container"></div>
+            <div class="address-list">
+                <div class="address-item">
+                    <h4>🍩 信義旗艦店</h4>
+                    <p>台北市信義區信義路五段7號<br>週一至週日 10:00-22:00</p>
+                </div>
+                <div class="address-item">
+                    <h4>🍩 西門町店</h4>
+                    <p>台北市萬華區成都路10號<br>週一至週日 11:00-23:00</p>
+                </div>
+                <div class="address-item">
+                    <h4>🍩 東區店</h4>
+                    <p>台北市大安區忠孝東路四段181號<br>週一至週日 10:00-22:00</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>DOUGH RUSH · 2026</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var map = L.map('map-container').setView([25.04, 121.53], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            var locations = [
+                { name: "信義旗艦店", pos: [25.0339, 121.5645] },
+                { name: "西門町店", pos: [25.0420, 121.5071] },
+                { name: "東區店", pos: [25.0418, 121.5440] }
+            ];
+
+            locations.forEach(function (loc) {
+                L.marker(loc.pos)
+                    .addTo(map)
+                    .bindTooltip(loc.name, {
+                        permanent: false,
+                        direction: 'top',
+                        className: 'custom-tooltip'
+                    });
+            });
+        });
+    </script>
+</body>
+
+</html>
